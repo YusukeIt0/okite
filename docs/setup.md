@@ -14,7 +14,7 @@
 | Claude Code entry, hooks and approval prompts | `~/.claude/CLAUDE.md`, `~/.claude/settings.json` |
 | Codex entry, session-start hook and sandbox profile | `~/.codex/AGENTS.md`, `~/.codex/hooks.json`, `~/.codex/config.toml` |
 
-It shows the plan and asks before changing anything. It sets up the tools it finds on the machine unless told otherwise. It never overwrites a file you already have, except its own scripts in `bin/`. It backs up `settings.json`, `hooks.json` and `config.toml` before changing them. Hooks run the scripts with `node`, so Node.js must be on the PATH the agents see.
+It shows the plan and asks before changing anything. It sets up the tools it finds on the machine unless told otherwise. It never overwrites a file you already have, except its own scripts in `bin/`. When an entry file (`AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`) already exists, it saves its version next to it as `*.okite.md` and tells you what to ask your agent so it merges the two; a marker line at the end tells okite later that the merge is done. It backs up `settings.json`, `hooks.json` and `config.toml` before changing them. Hooks run the scripts with `node`, so Node.js must be on the PATH the agents see.
 
 ## Claude Code
 
@@ -59,4 +59,6 @@ If a project publishes agent files on purpose (for example a template), list the
 
 ## Uninstall
 
-Restore the `.okite-backup-*` copies of `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.codex/config.toml` (or remove what okite added), and delete `.agent-instructions/bin/`. Your rules, memo and log stay where they are.
+Run `npx okite uninstall` in the workspace. It shows what it will change, backs up the settings files, removes okite's hooks, approval prompts and Codex sandbox profile, and deletes `.agent-instructions/bin/` and `okite.json`. Your rules, memo, changelog and work log stay.
+
+To undo by hand instead: restore the `.okite-backup-*` copies of `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.codex/config.toml` (or remove what okite added), and delete `.agent-instructions/bin/`. Your rules, memo and log stay where they are.

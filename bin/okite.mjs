@@ -6,7 +6,7 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { planInit, planGuard, planRuntime, Plan } from "../lib/install.mjs";
+import { planInit, planGuard, planRuntime, planUninstall, Plan } from "../lib/install.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
@@ -19,6 +19,7 @@ Usage
   npx okite update [options]     refresh okite's scripts in an installed workspace
   npx okite guard <repo>         block agent files from being pushed to a public repository
   npx okite check [options]      run this month's check now
+  npx okite uninstall [options]  remove okite's hooks and scripts; keep your rules, memo and log
 
 Options
   --workspace <dir>   folder your agents start in (default: current folder)
@@ -53,7 +54,7 @@ async function ask(question, fallback) {
 const yes = async (question, def = true) => /^y/i.test(await ask(`${question} ${def ? "[Y/n]" : "[y/N]"} `, def ? "y" : "n"));
 
 async function confirmAndApply(plan, args) {
-  console.log(plan.describe().map((l) => "  " + l).join("\n"));
+  console.log(plan.describe());
   for (const n of plan.notes) console.log("\n" + n);
   if (args["dry-run"]) return console.log("\nNothing changed (--dry-run).");
   if (!args.yes && !(await yes("\nApply these changes?", interactive()))) {
@@ -61,6 +62,7 @@ async function confirmAndApply(plan, args) {
   }
   plan.apply();
   console.log("\nDone.");
+  if (plan.next.length) console.log("\nNext:\n" + plan.next.map((n, i) => `  ${i + 1}. ${n}`).join("\n"));
 }
 
 async function init(args) {
@@ -84,7 +86,7 @@ async function update(args) {
   const workspace = path.resolve(args.workspace || process.cwd());
   const bin = path.join(workspace, ".agent-instructions", "bin");
   if (!fs.existsSync(bin)) throw new Error(`okite is not installed in ${workspace} (no .agent-instructions/bin).`);
-  const plan = new Plan();
+  const plan = new Plan(workspace);
   planRuntime(plan, bin);
   console.log(`okite ${VERSION} will refresh its scripts in ${bin}:\n`);
   await confirmAndApply(plan, args);
@@ -104,6 +106,11 @@ async function main() {
   if (command === "init") return init(args);
   if (command === "update") return update(args);
   if (command === "check") return check(args);
+  if (command === "uninstall") {
+    const workspace = path.resolve(args.workspace || process.cwd());
+    console.log(`okite will remove its hooks and scripts from ${workspace}:\n`);
+    return confirmAndApply(planUninstall(workspace), args);
+  }
   if (command === "guard") {
     if (!target) throw new Error("Usage: npx okite guard <repository folder>");
     console.log(`okite will protect ${path.resolve(target)}:\n`);
