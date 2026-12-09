@@ -24,6 +24,36 @@
 
 More in [Concepts](docs/concepts.md).
 
+## What it looks like
+
+You correct Claude Code once:
+
+> **You:** Don't open a pull request before I've seen the preview.
+
+It works that way now, and records your words in the shared memo, `candidates.md`:
+
+```markdown
+### Show a preview before opening a pull request
+- Status: candidate
+- Count: 1
+- First: 2027-01-12 (Claude Code, my-app)
+- Person's words: "Don't open a pull request before I've seen the preview."
+```
+
+A week later, Codex does it again, and you say so. Codex finds the same entry, counts it a second time, and proposes a rule instead of quietly adding one:
+
+> **Codex:** This came up a second time, so I propose a rule. A hook can't check it, so it would be a written rule.
+> - **File:** `projects/my-app.md`, section "Rules"
+> - **Kind:** addition
+> - **Current text:** none
+> - **New text:** "Show a local preview and wait for the person's OK before opening a pull request."
+>
+> Shall I make this change?
+>
+> **You:** Yes.
+
+Codex edits that one place, moves the date and your words to `CHANGELOG.md`, and removes the entry from the memo. Both agents follow the new rule from the next session on.
+
 ## What changes with okite?
 
 | | Without okite | With okite |
@@ -62,11 +92,13 @@ cd ~/work
 npx okite
 ```
 
-It finds Claude Code and Codex on your machine, shows every file it would create or change, and asks before doing anything. It never overwrites a file you already have, and it backs up the settings it changes. If you already have an `AGENTS.md`, it keeps yours: compare it with [`templates/AGENTS.md`](templates/AGENTS.md) and merge by hand.
+It finds Claude Code and Codex on your machine, shows every file it would create or change, and asks before doing anything. It never overwrites a file you already have, and it backs up the settings it changes.
 
-### 2. Approve the Codex hook
+Already have an `AGENTS.md` or `CLAUDE.md`? okite keeps yours and saves its version next to it as `AGENTS.okite.md`. The last screen gives you one sentence to paste to your agent, which merges the two and shows you the result before saving.
 
-Start Codex and approve okite's session-start hook with `/hooks`. Codex runs a new hook only after you trust it. See [Setup details](docs/setup.md#codex).
+### 2. Restart your agents
+
+Restart Claude Code so it loads the new hooks. Start Codex and type `/hooks` to trust okite's hook; Codex runs a new hook only after you trust it. See [Setup details](docs/setup.md#codex).
 
 ### 3. Work as usual
 
@@ -78,6 +110,7 @@ Correct your agents as you normally would. They record the correction, propose a
 npx okite guard ~/work/my-public-repo   # block agent files from being pushed to a public repository
 npx okite update                        # refresh okite's scripts after a new version
 npx okite check                         # run this month's check now
+npx okite uninstall                     # remove okite's hooks and scripts; your rules, memo and log stay
 npx okite --help
 ```
 

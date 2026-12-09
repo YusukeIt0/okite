@@ -14,3 +14,5 @@ So other agents can tell who did what, mark Git and GitHub work done by Claude C
 - Commits: end the message with `AI-Agent: Claude Code (<model>)`.
 - Issues and pull requests: end the body with `Created by Claude Code (<model>)`.
 - Comments: end with `Posted by Claude Code (<model>)`.
+
+<!-- okite: keep this line so `npx okite` knows this file already has okite's rules. -->
