@@ -48,7 +48,7 @@ More in [Concepts](docs/concepts.md).
 
 ## Requirements
 
-- **Node.js 20 or later.** No dependencies.
+- **Node.js 22 or later.** No dependencies.
 - **Claude Code** and/or **Codex** (other agents that read `AGENTS.md` can use the shared rules; the hooks are written for these two).
 - **macOS or Linux.** Notifications use the macOS notification center or `notify-send`.
 - Optional: the **GitHub CLI** (`gh`), to find public repositories that lack the push guard.
@@ -87,7 +87,7 @@ npx okite --help
 npm test
 ```
 
-The tests install into a throwaway home folder and simulate a year of monthly and half-yearly checks in seconds, along with the promotion reminder, both guards, the installer and a scan for personal data. CI runs them on macOS and Linux with Node.js 20 and 24, then installs the packed package with `npx` as a user would.
+The tests install into a throwaway home folder and simulate a year of monthly and half-yearly checks in seconds, along with the promotion reminder, both guards, the installer and a scan for personal data. CI runs them on Linux with Node.js 22 and 24 for every pull request, and on macOS after each merge; each run also installs the packed package with `npx` as a user would.
 
 ## License
 
