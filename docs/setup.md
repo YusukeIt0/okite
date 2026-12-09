@@ -2,7 +2,7 @@
 
 ## What the installer does
 
-`npx okite` asks for the workspace and the tools. Without questions: `npx okite init --workspace <folder> [--claude] [--codex] [--no-claude] [--no-codex] [--log-dir <folder>] --yes`. Add `--dry-run` to only see the plan.
+`npx @yusukeit0/okite` asks for the workspace and the tools. Without questions: `npx @yusukeit0/okite init --workspace <folder> [--claude] [--codex] [--no-claude] [--no-codex] [--log-dir <folder>] --yes`. Add `--dry-run` to only see the plan.
 
 | Step | Where |
 |---|---|
@@ -38,7 +38,7 @@ One step is left to you: start Codex and approve the new hook with `/hooks`. Cod
 Install the push guard into each public repository:
 
 ```sh
-npx okite guard ~/work/my-public-repo
+npx @yusukeit0/okite guard ~/work/my-public-repo
 ```
 
 If a project publishes agent files on purpose (for example a template), list them, one path per line, in `.git/okite-allowed-ai-files` in that repository.
@@ -59,6 +59,6 @@ If a project publishes agent files on purpose (for example a template), list the
 
 ## Uninstall
 
-Run `npx okite uninstall` in the workspace. It shows what it will change, backs up the settings files, removes okite's hooks, approval prompts and Codex sandbox profile, and deletes `.agent-instructions/bin/` and `okite.json`. Your rules, memo, changelog and work log stay.
+Run `npx @yusukeit0/okite uninstall` in the workspace. It shows what it will change, backs up the settings files, removes okite's hooks, approval prompts and Codex sandbox profile, and deletes `.agent-instructions/bin/` and `okite.json`. Your rules, memo, changelog and work log stay.
 
 To undo by hand instead: restore the `.okite-backup-*` copies of `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.codex/config.toml` (or remove what okite added), and delete `.agent-instructions/bin/`. Your rules, memo and log stay where they are.

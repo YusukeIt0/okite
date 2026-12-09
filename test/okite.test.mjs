@@ -187,7 +187,7 @@ describe("status and agent guidance", () => {
     assert.equal(r.status, 0, r.stderr);
     const out = JSON.parse(r.stdout);
     assert.equal(out.items[0].state, "missing");
-    assert.match(out.items[0].fix, /npx okite init/);
+    assert.match(out.items[0].fix, /npx @yusukeit0\/okite init/);
   });
 
   test("status shows a pending merge and the Codex step, then clears the merge once done", () => {

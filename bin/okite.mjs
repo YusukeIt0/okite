@@ -14,14 +14,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HELP = `okite ${VERSION}: house rules for Claude Code and Codex
 
 Usage
-  npx okite                      guided setup in the current folder
-  npx okite init [options]       set up a workspace
-  npx okite update [options]     refresh okite's scripts in an installed workspace
-  npx okite guard <repo>         block agent files from being pushed to a public repository
-  npx okite check [options]      run this month's check now
-  npx okite status [options]     is okite set up correctly, and what is left to do (--json for agents)
-  npx okite uninstall [options]  remove okite's hooks and scripts; keep your rules, memo and log
-  npx okite setup-guide          step-by-step setup instructions for an AI agent
+  npx @yusukeit0/okite                      guided setup in the current folder
+  npx @yusukeit0/okite init [options]       set up a workspace
+  npx @yusukeit0/okite update [options]     refresh okite's scripts in an installed workspace
+  npx @yusukeit0/okite guard <repo>         block agent files from being pushed to a public repository
+  npx @yusukeit0/okite check [options]      run this month's check now
+  npx @yusukeit0/okite status [options]     is okite set up correctly, and what is left to do (--json for agents)
+  npx @yusukeit0/okite uninstall [options]  remove okite's hooks and scripts; keep your rules, memo and log
+  npx @yusukeit0/okite setup-guide          step-by-step setup instructions for an AI agent
 
 Options
   --workspace <dir>   folder your agents start in (default: current folder)
@@ -31,7 +31,7 @@ Options
   --dry-run           show what would change and stop
   --yes               apply without asking
 
-AI agents asked to set up okite: run \`npx okite setup-guide\` and follow it.
+AI agents asked to set up okite: run \`npx @yusukeit0/okite setup-guide\` and follow it.
 `;
 
 function parseArgs(argv) {
@@ -126,7 +126,7 @@ async function main() {
     return confirmAndApply(planUninstall(workspace), args);
   }
   if (command === "guard") {
-    if (!target) throw new Error("Usage: npx okite guard <repository folder>");
+    if (!target) throw new Error("Usage: npx @yusukeit0/okite guard <repository folder>");
     console.log(`okite will protect ${path.resolve(target)}:\n`);
     return confirmAndApply(planGuard(target), args);
   }

@@ -9,4 +9,4 @@
 - Commits: end the message with `AI-Agent: Codex (<model>)`.
 - Issues, pull requests and comments: end with `Created by Codex (<model>)` or `Posted by Codex (<model>)`.
 
-<!-- okite: keep this line so `npx okite` knows this file already has okite's rules. -->
+<!-- okite: keep this line so `npx @yusukeit0/okite` knows this file already has okite's rules. -->

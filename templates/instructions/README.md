@@ -24,7 +24,7 @@ This folder holds the shared rules for every coding agent in `{{WORKSPACE}}`, se
 | "Do the half-yearly review" | Go through every rule in layers 1-3 asking "would the agents still get it right without this?" and propose removals with reasons |
 | "Add a card for <repository>" | Draft `projects/<folder>.md` (four first lines and rules), show it, and save after approval |
 | "Change this rule" | Show file and section, kind of change, current text and new text; edit in place after approval; record it in `CHANGELOG.md` |
-| "Protect <repository> from agent files" | `npx okite guard <folder> --dry-run`, then `--yes` |
-| "Is okite set up correctly?" | `npx okite status --workspace {{WORKSPACE}}`, then fix or explain what it reports |
-| "Update okite" | `npx okite update --workspace {{WORKSPACE}} --yes` |
-| "Remove okite" | `npx okite uninstall --workspace {{WORKSPACE}} --dry-run`, then `--yes` after the person agrees. Rules, memo and log stay |
+| "Protect <repository> from agent files" | `npx @yusukeit0/okite guard <folder> --dry-run`, then `--yes` |
+| "Is okite set up correctly?" | `npx @yusukeit0/okite status --workspace {{WORKSPACE}}`, then fix or explain what it reports |
+| "Update okite" | `npx @yusukeit0/okite update --workspace {{WORKSPACE}} --yes` |
+| "Remove okite" | `npx @yusukeit0/okite uninstall --workspace {{WORKSPACE}} --dry-run`, then `--yes` after the person agrees. Rules, memo and log stay |

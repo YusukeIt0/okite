@@ -2,7 +2,7 @@
 
 You are a coding agent (Claude Code, Codex or another) and the person asked you to set up okite. Follow these steps. Talk to the person in their language and in plain words; do not ask them to choose technical options.
 
-Also available offline: `npx okite setup-guide` prints this page.
+Also available offline: `npx @yusukeit0/okite setup-guide` prints this page.
 
 ## 1. Find the workspace
 
@@ -11,7 +11,7 @@ The workspace is the folder the person's agents usually start in (for example `~
 ## 2. Show the plan
 
 ```sh
-npx okite init --workspace <folder> --dry-run
+npx @yusukeit0/okite init --workspace <folder> --dry-run
 ```
 
 okite finds Claude Code and Codex on the machine. If the person uses only one of them, add `--no-codex` or `--no-claude`. Summarize the plan for the person in a few lines: which files are created, which settings change (they are backed up first), and that nothing they already have is overwritten.
@@ -19,7 +19,7 @@ okite finds Claude Code and Codex on the machine. If the person uses only one of
 ## 3. Apply after the person agrees
 
 ```sh
-npx okite init --workspace <folder> --yes
+npx @yusukeit0/okite init --workspace <folder> --yes
 ```
 
 This writes outside the current folder (`~/.claude`, `~/.codex`), so your tool may ask for permission. That is expected.
@@ -43,7 +43,7 @@ If okite printed that Codex's `config.toml` already chooses a sandbox, explain i
 ## 6. Verify
 
 ```sh
-npx okite status --workspace <folder>
+npx @yusukeit0/okite status --workspace <folder>
 ```
 
 Fix what you can (for example a pending merge). Explain anything left in plain words.
@@ -58,7 +58,7 @@ Fix what you can (for example a pending merge). Explain anything left in plain w
 
 | The person asks | Run |
 |---|---|
-| Protect a public repository from agent files | `npx okite guard <repo folder> --dry-run`, then `--yes` |
-| Update okite | `npx okite update --workspace <folder> --yes` |
-| Check the setup | `npx okite status --workspace <folder>` |
-| Remove okite | `npx okite uninstall --workspace <folder> --dry-run`, then `--yes`. The rules, memo and log stay |
+| Protect a public repository from agent files | `npx @yusukeit0/okite guard <repo folder> --dry-run`, then `--yes` |
+| Update okite | `npx @yusukeit0/okite update --workspace <folder> --yes` |
+| Check the setup | `npx @yusukeit0/okite status --workspace <folder>` |
+| Remove okite | `npx @yusukeit0/okite uninstall --workspace <folder> --dry-run`, then `--yes`. The rules, memo and log stay |
