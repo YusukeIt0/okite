@@ -91,7 +91,7 @@ python3 install.py --guard ~/work/my-public-repo --apply
 python3 -m unittest discover -s tests -v
 ```
 
-The tests install into a throwaway home folder and simulate a year of monthly and half-yearly checks in seconds, along with the promotion reminder, both guards and a scan for personal data. CI runs them on Linux and macOS with Python 3.9 and 3.13.
+The tests install into a throwaway home folder and simulate a year of monthly and half-yearly checks in seconds, along with the promotion reminder, both guards and a scan for personal data. CI runs them on macOS with Python 3.9 (the system Python) and 3.13, and on Linux with Python 3.10 and 3.13.
 
 ## License
 
