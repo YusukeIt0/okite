@@ -6,10 +6,10 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { planInit, planGuard, planRuntime, planUninstall, Plan } from "../lib/install.mjs";
+import { planInit, planGuard, planRuntime, planUninstall, Plan, VERSION } from "../lib/install.mjs";
+import { status, format } from "../lib/status.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 
 const HELP = `okite ${VERSION}: house rules for Claude Code and Codex
 
@@ -19,7 +19,9 @@ Usage
   npx okite update [options]     refresh okite's scripts in an installed workspace
   npx okite guard <repo>         block agent files from being pushed to a public repository
   npx okite check [options]      run this month's check now
+  npx okite status [options]     is okite set up correctly, and what is left to do (--json for agents)
   npx okite uninstall [options]  remove okite's hooks and scripts; keep your rules, memo and log
+  npx okite setup-guide          step-by-step setup instructions for an AI agent
 
 Options
   --workspace <dir>   folder your agents start in (default: current folder)
@@ -28,6 +30,8 @@ Options
   --no-claude, --no-codex
   --dry-run           show what would change and stop
   --yes               apply without asking
+
+AI agents asked to set up okite: run \`npx okite setup-guide\` and follow it.
 `;
 
 function parseArgs(argv) {
@@ -88,6 +92,11 @@ async function update(args) {
   if (!fs.existsSync(bin)) throw new Error(`okite is not installed in ${workspace} (no .agent-instructions/bin).`);
   const plan = new Plan(workspace);
   planRuntime(plan, bin);
+  const configFile = path.join(workspace, ".agent-instructions", "okite.json");
+  if (fs.existsSync(configFile)) {
+    const cfg = JSON.parse(fs.readFileSync(configFile, "utf8"));
+    plan.write(configFile, JSON.stringify({ ...cfg, okite_version: VERSION }, null, 2) + "\n", { overwrite: true, note: `version ${VERSION}` });
+  }
   console.log(`okite ${VERSION} will refresh its scripts in ${bin}:\n`);
   await confirmAndApply(plan, args);
 }
@@ -106,6 +115,11 @@ async function main() {
   if (command === "init") return init(args);
   if (command === "update") return update(args);
   if (command === "check") return check(args);
+  if (command === "status") {
+    const result = status(args.workspace || process.cwd());
+    return console.log(args.json ? JSON.stringify(result, null, 2) : format(result));
+  }
+  if (command === "setup-guide") return console.log(fs.readFileSync(path.join(ROOT, "docs", "agent-setup.md"), "utf8"));
   if (command === "uninstall") {
     const workspace = path.resolve(args.workspace || process.cwd());
     console.log(`okite will remove its hooks and scripts from ${workspace}:\n`);

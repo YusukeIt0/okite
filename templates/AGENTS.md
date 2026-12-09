@@ -9,6 +9,7 @@ This is the shared entry for every coding agent that works in this workspace (fo
 | Questions, discussion, research (no file changes) | This file. If the topic is a project, also its project card and what the card asks you to read |
 | Development and maintenance in a repository (code, issues, pull requests, CI) | `common-work.md` "Development and maintenance" and the project's card |
 | Operations (signing, releases, devices, credentials) | `common-work.md` "Operations" and the project's card |
+| Questions about these rules, the memo, the checks or okite | `README.md` |
 
 Managing instructions and memos (recording corrections, proposing promotions, checks) happens alongside the real work. The rules are in principle 12.
 
