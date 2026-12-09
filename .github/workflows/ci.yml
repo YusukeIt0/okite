@@ -13,23 +13,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # macOS ships Python 3.9 as /usr/bin/python3, which the hooks may use.
-          - { os: macos-latest, python: "3.9" }
-          - { os: macos-latest, python: "3.13" }
-          # Current Ubuntu runners start at Python 3.10 (3.9 is end of life).
-          - { os: ubuntu-latest, python: "3.10" }
-          - { os: ubuntu-latest, python: "3.13" }
-    name: unit (${{ matrix.os }}, Python ${{ matrix.python }})
+        os: [macos-latest, ubuntu-latest]
+        node: ["20", "24"]
+    name: unit (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: ${{ matrix.python }}
+          node-version: ${{ matrix.node }}
       - name: Install, time-shifted checks, reminders, guards and the privacy scan
-        run: python -m unittest discover -s tests -v
+        run: npm test
+      - name: Install from the packed package with npx, as a user would
+        shell: bash
+        run: |
+          tmp="$(mktemp -d)"
+          npm pack --silent --pack-destination "$tmp" > /dev/null
+          mkdir -p "$tmp/home/.claude" "$tmp/home/.codex" "$tmp/work"
+          cd "$tmp"
+          HOME="$tmp/home" npx --yes ./okite-*.tgz init --workspace "$tmp/work" --yes
+          test -f "$tmp/work/AGENTS.md"
+          test -f "$tmp/work/.agent-instructions/bin/check.mjs"
+          grep -q "pending-promotions.mjs" "$tmp/home/.claude/settings.json"
+          grep -q 'default_permissions = "okite"' "$tmp/home/.codex/config.toml"
+          echo '{"hook_event_name":"SessionStart"}' | HOME="$tmp/home" node "$tmp/work/.agent-instructions/bin/pending-promotions.mjs"
   # The one check that branch protection requires, so the matrix can change freely.
   test:
     needs: unit

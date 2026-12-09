@@ -43,55 +43,51 @@ More in [Concepts](docs/concepts.md).
 | `templates/instructions/` | Work rules, the candidates memo, the changelog and the check notes |
 | `templates/claude/`, `templates/codex/` | Entry files for each tool |
 | `templates/project-card.md` | An example project card |
-| `okite/` | The check, the promotion reminder, the instruction-file guard and the push guard |
-| `install.py` | Installs everything into a workspace |
+| `lib/` | The check, the promotion reminder, the instruction-file guard, the push guard and the installer |
+| `bin/okite.mjs` | The `okite` command |
 
 ## Requirements
 
-- **Python 3.9 or later**, standard library only.
+- **Node.js 20 or later.** No dependencies.
 - **Claude Code** and/or **Codex** (other agents that read `AGENTS.md` can use the shared rules; the hooks are written for these two).
 - **macOS or Linux.** Notifications use the macOS notification center or `notify-send`.
 - Optional: the **GitHub CLI** (`gh`), to find public repositories that lack the push guard.
 
 ## Quickstart
 
-### 1. Preview
+### 1. Run okite in the folder your agents start in
 
 ```sh
-git clone https://github.com/YusukeIt0/okite.git
-cd okite
-python3 install.py --workspace ~/work --claude --codex
+cd ~/work
+npx okite
 ```
 
-`~/work` is the folder your agents start in. Nothing changes yet: you see every file it would write.
+It finds Claude Code and Codex on your machine, shows every file it would create or change, and asks before doing anything. It never overwrites a file you already have, and it backs up the settings it changes. If you already have an `AGENTS.md`, it keeps yours: compare it with [`templates/AGENTS.md`](templates/AGENTS.md) and merge by hand.
 
-### 2. Install
+### 2. Approve the Codex hook
 
-```sh
-python3 install.py --workspace ~/work --claude --codex --apply
-```
+Start Codex and approve okite's session-start hook with `/hooks`. Codex runs a new hook only after you trust it. See [Setup details](docs/setup.md#codex).
 
-It never overwrites a file you already have. If you already have an `AGENTS.md`, compare it with `templates/AGENTS.md` and merge by hand.
+### 3. Work as usual
 
-### 3. Finish the Codex part
+Correct your agents as you normally would. They record the correction, propose a rule when it comes up again, and ask before changing anything.
 
-Add the permission profile the installer printed to `~/.codex/config.toml`, then start Codex and approve the new hook with `/hooks`. See [Setup details](docs/setup.md#codex).
-
-### 4. Work as usual
-
-Correct your agents as you normally would. They record the correction, propose a rule when it comes up again, and ask before changing anything. To protect a public repository:
+### More commands
 
 ```sh
-python3 install.py --guard ~/work/my-public-repo --apply
+npx okite guard ~/work/my-public-repo   # block agent files from being pushed to a public repository
+npx okite update                        # refresh okite's scripts after a new version
+npx okite check                         # run this month's check now
+npx okite --help
 ```
 
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests -v
+npm test
 ```
 
-The tests install into a throwaway home folder and simulate a year of monthly and half-yearly checks in seconds, along with the promotion reminder, both guards and a scan for personal data. CI runs them on macOS with Python 3.9 (the system Python) and 3.13, and on Linux with Python 3.10 and 3.13.
+The tests install into a throwaway home folder and simulate a year of monthly and half-yearly checks in seconds, along with the promotion reminder, both guards, the installer and a scan for personal data. CI runs them on macOS and Linux with Node.js 20 and 24, then installs the packed package with `npx` as a user would.
 
 ## License
 

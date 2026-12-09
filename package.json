@@ -1,0 +1,37 @@
+{
+  "name": "okite",
+  "version": "0.1.0",
+  "description": "House rules for Claude Code and Codex: one shared, layered AGENTS.md that stays small and safe as your coding agents learn from your corrections.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "okite": "bin/okite.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "templates/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YusukeIt0/okite.git"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "agents-md",
+    "claude-md",
+    "ai-agents",
+    "coding-agents",
+    "context-engineering",
+    "guardrails"
+  ]
+}
