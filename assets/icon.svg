@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>okite</title>
+  <defs>
+    <radialGradient id="paper" cx="50%" cy="42%" r="72%">
+      <stop offset="0" stop-color="#fbf8f1"/>
+      <stop offset="1" stop-color="#ebe2cf"/>
+    </radialGradient>
+    <clipPath id="round"><rect width="1024" height="1024" rx="224"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1024" height="1024" fill="url(#paper)"/>
+    <circle cx="512" cy="512" r="345" fill="#c8102e"/>
+    <!-- 掟 in seal-script style, drawn as strokes -->
+    <g fill="none" stroke="#fbf8f1" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"
+       transform="translate(512 512) scale(1.32 1.23) translate(-319 -301)">
+      <path d="M179 159 Q205 178 228 198"/>
+      <path d="M269 97 Q238 125 232 200 L226 310 Q220 420 189 510"/>
+      <path d="M179 314 Q230 304 279 296"/>
+      <path d="M374 84 L374 120"/>
+      <path d="M300 287 L300 165 Q300 141 324 141 L434 140 Q457 140 457 164 L457 287"/>
+      <path d="M329 209 L426 209"/>
+      <path d="M383 209 L383 397"/>
+      <path d="M419 262 L417 296 Q414 318 390 322"/>
+      <path d="M337 276 L337 380 Q337 397 356 397 L383 397"/>
+      <path d="M392 397 Q430 402 446 446 L459 518"/>
+    </g>
+  </g>
+</svg>
