@@ -85,7 +85,17 @@ Codex edits that one place, moves the date and your words to `CHANGELOG.md`, and
 
 ## Quickstart
 
-### 1. Run okite in the folder your agents start in
+### The easy way: ask your agent
+
+Open Claude Code or Codex in the folder your agents usually start in, and say:
+
+> Set up okite for me. Run `npx okite setup-guide` and follow it.
+
+The agent shows you the plan, installs okite after you agree, merges okite's rules into any `AGENTS.md` or `CLAUDE.md` you already have (keeping yours), checks the result with `npx okite status`, and tells you the one or two things only you can do. Later, ask it anything about okite: "show me the check result", "what's in the memo?", "is okite set up correctly?".
+
+### Or do it yourself
+
+#### 1. Run okite in the folder your agents start in
 
 ```sh
 cd ~/work
@@ -96,11 +106,11 @@ It finds Claude Code and Codex on your machine, shows every file it would create
 
 Already have an `AGENTS.md` or `CLAUDE.md`? okite keeps yours and saves its version next to it as `AGENTS.okite.md`. The last screen gives you one sentence to paste to your agent, which merges the two and shows you the result before saving.
 
-### 2. Restart your agents
+#### 2. Restart your agents
 
 Restart Claude Code so it loads the new hooks. Start Codex and type `/hooks` to trust okite's hook; Codex runs a new hook only after you trust it. See [Setup details](docs/setup.md#codex).
 
-### 3. Work as usual
+#### 3. Work as usual
 
 Correct your agents as you normally would. They record the correction, propose a rule when it comes up again, and ask before changing anything.
 
@@ -111,6 +121,7 @@ npx okite guard ~/work/my-public-repo   # block agent files from being pushed to
 npx okite update                        # refresh okite's scripts after a new version
 npx okite check                         # run this month's check now
 npx okite uninstall                     # remove okite's hooks and scripts; your rules, memo and log stay
+npx okite status                        # is it set up correctly, and what is left to do
 npx okite --help
 ```
 
