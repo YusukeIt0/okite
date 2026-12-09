@@ -2,7 +2,7 @@
 
 ## What the installer does
 
-`python3 install.py --workspace <folder> [--claude] [--codex] --apply`
+`npx okite` asks for the workspace and the tools. Without questions: `npx okite init --workspace <folder> [--claude] [--codex] [--no-claude] [--no-codex] [--log-dir <folder>] --yes`. Add `--dry-run` to only see the plan.
 
 | Step | Where |
 |---|---|
@@ -11,10 +11,10 @@
 | Scripts | `<workspace>/.agent-instructions/bin/` |
 | Settings for the scripts | `<workspace>/.agent-instructions/okite.json` |
 | Shared work log | `<workspace>/.agent-instructions/logs/` (or `--log-dir`) |
-| Claude Code entry, hooks and approval prompts (`--claude`) | `~/.claude/CLAUDE.md`, `~/.claude/settings.json` |
-| Codex entry and session-start hook (`--codex`) | `~/.codex/AGENTS.md`, `~/.codex/hooks.json` |
+| Claude Code entry, hooks and approval prompts | `~/.claude/CLAUDE.md`, `~/.claude/settings.json` |
+| Codex entry, session-start hook and sandbox profile | `~/.codex/AGENTS.md`, `~/.codex/hooks.json`, `~/.codex/config.toml` |
 
-Without `--apply` it only shows the plan. It never overwrites a file you already have, except its own scripts in `bin/`. It backs up `settings.json` and `hooks.json` before changing them.
+It shows the plan and asks before changing anything. It sets up the tools it finds on the machine unless told otherwise. It never overwrites a file you already have, except its own scripts in `bin/`. It backs up `settings.json`, `hooks.json` and `config.toml` before changing them. Hooks run the scripts with `node`, so Node.js must be on the PATH the agents see.
 
 ## Claude Code
 
@@ -27,17 +27,18 @@ The installer adds to `~/.claude/settings.json`:
 
 ## Codex
 
-The installer writes `~/.codex/AGENTS.md` and adds the promotion reminder to `~/.codex/hooks.json`. Two steps are left to you, because they are Codex's own settings:
+The installer writes `~/.codex/AGENTS.md`, adds the promotion reminder to `~/.codex/hooks.json`, and adds a sandbox profile named `okite` to `~/.codex/config.toml`: the memo and the work log are writable, and the rule files are read-only. The sandbox decides this, not the approval reviewer, so recording never stops for approval and the rules cannot be rewritten by mistake (see [lessons](lessons.md)).
 
-1. Add the permission profile that the installer prints to `~/.codex/config.toml` (or ask Codex to). It makes the memo and the work log writable and the rule files read-only, decided by the sandbox.
-2. Start Codex and approve the new hook with `/hooks`. Codex does not run a new hook until you trust it.
+If your `config.toml` already chooses a sandbox (`default_permissions` or `sandbox_mode`), okite leaves it alone and prints the lines to add to your profile.
+
+One step is left to you: start Codex and approve the new hook with `/hooks`. Codex does not run a new hook until you trust it.
 
 ## Public repositories
 
 Install the push guard into each public repository:
 
 ```sh
-python3 install.py --guard ~/work/my-public-repo --apply
+npx okite guard ~/work/my-public-repo
 ```
 
 If a project publishes agent files on purpose (for example a template), list them, one path per line, in `.git/okite-allowed-ai-files` in that repository.
@@ -58,4 +59,4 @@ If a project publishes agent files on purpose (for example a template), list the
 
 ## Uninstall
 
-Remove the hooks okite added from `~/.claude/settings.json` and `~/.codex/hooks.json` (or restore the `.okite-backup-*` copies), and delete `.agent-instructions/bin/`. Your rules, memo and log stay where they are.
+Restore the `.okite-backup-*` copies of `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.codex/config.toml` (or remove what okite added), and delete `.agent-instructions/bin/`. Your rules, memo and log stay where they are.
