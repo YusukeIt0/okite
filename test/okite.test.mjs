@@ -78,7 +78,7 @@ describe("install", () => {
 
   test("creates the layers with no placeholders left", () => {
     e.install("--claude", "--codex");
-    for (const p of [path.join(e.ws, "AGENTS.md"), ...["common-work.md", "candidates.md", "CHANGELOG.md", "checks/README.md"].map((f) => path.join(e.ins, f)),
+    for (const p of [path.join(e.ws, "AGENTS.md"), ...["common-work.md", "candidates.md", "CHANGELOG.md", "checks/README.md", "README.md"].map((f) => path.join(e.ins, f)),
       path.join(e.home, ".claude", "CLAUDE.md"), path.join(e.home, ".codex", "AGENTS.md")]) {
       assert.ok(fs.existsSync(p), p);
       assert.doesNotMatch(fs.readFileSync(p, "utf8"), /\{\{/, p);
@@ -178,6 +178,45 @@ describe("install", () => {
     const r = e.cli("update", "--workspace", e.ws, "--yes");
     assert.equal(r.status, 0, r.stderr);
     assert.notEqual(fs.readFileSync(path.join(e.ins, "bin", "check.mjs"), "utf8"), "old");
+  });
+});
+
+describe("status and agent guidance", () => {
+  test("status says okite is not set up yet, with what to run", () => {
+    const r = e.cli("status", "--workspace", e.ws, "--json");
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.items[0].state, "missing");
+    assert.match(out.items[0].fix, /npx okite init/);
+  });
+
+  test("status shows a pending merge and the Codex step, then clears the merge once done", () => {
+    fs.writeFileSync(path.join(e.ws, "AGENTS.md"), "# my rules\n");
+    e.install("--claude", "--codex");
+    let items = JSON.parse(e.cli("status", "--workspace", e.ws, "--json").stdout).items;
+    assert.ok(items.some((i) => i.state === "todo" && /waiting to be merged/.test(i.label)));
+    assert.ok(items.some((i) => i.state === "todo" && /\/hooks/.test(i.fix)));
+    assert.ok(items.some((i) => i.state === "ok" && /Claude Code hooks are registered/.test(i.label)));
+    fs.writeFileSync(path.join(e.ws, "AGENTS.md"), fs.readFileSync(path.join(e.ws, "AGENTS.okite.md"), "utf8"));
+    fs.rmSync(path.join(e.ws, "AGENTS.okite.md"));
+    items = JSON.parse(e.cli("status", "--workspace", e.ws, "--json").stdout).items;
+    assert.ok(items.some((i) => i.state === "ok" && /Shared AGENTS.md has okite's rules/.test(i.label)));
+    assert.match(e.cli("status", "--workspace", e.ws).stdout, /okite status for/);
+  });
+
+  test("an older install is told to update, and update records the version", () => {
+    e.install();
+    const file = path.join(e.ins, "okite.json");
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), okite_version: "0.0.1" }));
+    assert.match(e.cli("status", "--workspace", e.ws).stdout, /version 0\.0\.1/);
+    e.cli("update", "--workspace", e.ws, "--yes");
+    assert.doesNotMatch(e.cli("status", "--workspace", e.ws).stdout, /version 0\.0\.1/);
+  });
+
+  test("the setup guide for agents is available offline", () => {
+    const r = e.cli("setup-guide");
+    assert.match(r.stdout, /instructions for the agent/);
+    assert.match(e.cli("--help").stdout, /setup-guide/);
   });
 });
 

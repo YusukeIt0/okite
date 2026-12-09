@@ -9,6 +9,7 @@
   },
   "files": [
     "bin/",
+    "docs/agent-setup.md",
     "lib/",
     "templates/",
     "README.md",
