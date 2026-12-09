@@ -136,6 +136,42 @@ describe("install", () => {
     assert.match(r.stdout, /left it alone/);
   });
 
+  test("an existing AGENTS.md is kept and okite's version is saved next to it to merge", () => {
+    fs.writeFileSync(path.join(e.ws, "AGENTS.md"), "# my rules\n");
+    const r = e.install();
+    assert.equal(fs.readFileSync(path.join(e.ws, "AGENTS.md"), "utf8"), "# my rules\n");
+    assert.match(fs.readFileSync(path.join(e.ws, "AGENTS.okite.md"), "utf8"), /# Shared principles/);
+    assert.match(r.stdout, /Next:[\s\S]*Merge \.\/AGENTS\.okite\.md into \.\/AGENTS\.md/);
+  });
+
+  test("an AGENTS.md that already has okite's rules gets no second copy", () => {
+    e.install();
+    fs.rmSync(path.join(e.ins, "okite.json"));
+    e.install();
+    assert.equal(fs.existsSync(path.join(e.ws, "AGENTS.okite.md")), false);
+  });
+
+  test("uninstall removes okite's hooks, prompts and sandbox profile but keeps your rules and settings", () => {
+    fs.mkdirSync(path.join(e.home, ".codex"));
+    fs.writeFileSync(path.join(e.home, ".codex", "config.toml"), 'model = "x"\n\n[tui]\ntheme = "dark"\n');
+    fs.mkdirSync(path.join(e.home, ".claude"));
+    fs.writeFileSync(path.join(e.home, ".claude", "settings.json"), JSON.stringify({ model: "y", permissions: { ask: ["Bash(rm:*)"] } }));
+    e.install("--claude", "--codex");
+    const r = e.cli("uninstall", "--workspace", e.ws, "--yes");
+    assert.equal(r.status, 0, r.stderr);
+    const settings = JSON.parse(fs.readFileSync(path.join(e.home, ".claude", "settings.json"), "utf8"));
+    assert.equal(settings.model, "y");
+    assert.deepEqual(settings.permissions.ask, ["Bash(rm:*)"]);
+    assert.doesNotMatch(JSON.stringify(settings.hooks || {}), /agent-instructions/);
+    const toml = fs.readFileSync(path.join(e.home, ".codex", "config.toml"), "utf8");
+    assert.doesNotMatch(toml, /okite/);
+    assert.match(toml, /model = "x"/);
+    assert.match(toml, /\[tui\]\ntheme = "dark"/);
+    assert.ok(fs.existsSync(path.join(e.ws, "AGENTS.md")));
+    assert.ok(fs.existsSync(path.join(e.ins, "candidates.md")));
+    assert.equal(fs.existsSync(path.join(e.ins, "bin")), false);
+  });
+
   test("update refreshes the scripts", () => {
     e.install();
     fs.writeFileSync(path.join(e.ins, "bin", "check.mjs"), "old");
