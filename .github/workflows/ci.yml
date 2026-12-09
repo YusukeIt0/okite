@@ -13,10 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
-        node: ["20", "24"]
-    name: unit (${{ matrix.os }}, Node ${{ matrix.node }})
-    runs-on: ${{ matrix.os }}
+        node: ["22", "24"]
+    name: unit (Linux, Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -26,18 +25,7 @@ jobs:
       - name: Install, time-shifted checks, reminders, guards and the privacy scan
         run: npm test
       - name: Install from the packed package with npx, as a user would
-        shell: bash
-        run: |
-          tmp="$(mktemp -d)"
-          npm pack --silent --pack-destination "$tmp" > /dev/null
-          mkdir -p "$tmp/home/.claude" "$tmp/home/.codex" "$tmp/work"
-          cd "$tmp"
-          HOME="$tmp/home" npx --yes ./okite-*.tgz init --workspace "$tmp/work" --yes
-          test -f "$tmp/work/AGENTS.md"
-          test -f "$tmp/work/.agent-instructions/bin/check.mjs"
-          grep -q "pending-promotions.mjs" "$tmp/home/.claude/settings.json"
-          grep -q 'default_permissions = "okite"' "$tmp/home/.codex/config.toml"
-          echo '{"hook_event_name":"SessionStart"}' | HOME="$tmp/home" node "$tmp/work/.agent-instructions/bin/pending-promotions.mjs"
+        run: sh .github/npx-smoke-test.sh
   # The one check that branch protection requires, so the matrix can change freely.
   test:
     needs: unit
@@ -47,3 +35,18 @@ jobs:
     steps:
       - name: Every unit job passed
         run: test "${{ needs.unit.result }}" = "success"
+  # macOS runners are scarce for private repositories and the differences are small
+  # (notifications, /private paths, BSD tools), so macOS runs once after merging,
+  # not on every pull request.
+  macos:
+    if: github.event_name == 'push'
+    name: macOS after merge (Node 24)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm test
+      - run: sh .github/npx-smoke-test.sh
