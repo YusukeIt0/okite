@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1080px; height: 1350px; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+         background: #f6f5f1; color: #1f2328; position: relative; overflow: hidden; }
+  .wrap { padding: 52px 56px 40px; }
+  h1 { font-size: 50px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+  .sub { font-size: 23px; color: #57606a; margin-top: 12px; font-weight: 500; }
+  .roles { display: flex; gap: 18px; margin-top: 30px; align-items: stretch; }
+  .role { flex: 1; border-radius: 18px; padding: 16px 20px; background: #fff; border: 2px solid #e3e1da; }
+  .role .who { font-size: 15px; font-weight: 700; color: #6e7781; letter-spacing: 0.08em; text-transform: uppercase; }
+  .role .what { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .role .d2 { font-size: 17px; color: #57606a; margin-top: 10px; line-height: 1.45; }
+  .role.human { border-color: #f0b35a; }
+  .role.ai { border-color: #7aa7f0; flex: 1.35; }
+  .agents { display: flex; gap: 10px; margin-top: 10px; }
+  .agent { flex: 1; text-align: center; font-size: 19px; font-weight: 700; padding: 6px 0; border-radius: 10px; background: #eaf1fd; color: #1d4fa1; }
+  .main { display: flex; gap: 22px; margin-top: 28px; }
+  .stack { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .stack .layer { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .layer { border-radius: 18px; padding: 16px 20px 16px 84px; position: relative; }
+  .layer .num { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%;
+                display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #fff; }
+  .layer .t { font-size: 25px; font-weight: 800; }
+  .layer .d { font-size: 17.5px; color: #3a424b; margin-top: 4px; line-height: 1.45; }
+  .l1 { background: #e7eefb; } .l1 .num { background: #4b7bd6; }
+  .l2 { background: #e6f4ea; } .l2 .num { background: #2f9a57; }
+  .l3 { background: #fdf1e2; } .l3 .num { background: #d9832b; }
+  .l4 { background: #f3e9f8; } .l4 .num { background: #9156b8; }
+  .tags { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .tag { font-size: 15px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff; border: 1.5px solid currentColor; }
+  .l3 .tag { color: #b5671d; } .l2 .tag { color: #237a44; }
+  .loop { width: 262px; border-radius: 18px; background: #fff; border: 2px dashed #9156b8; padding: 18px 16px; display: flex; flex-direction: column; }
+  .loop .lt { font-size: 23px; font-weight: 800; color: #6b3c8f; text-align: center; }
+  .loop .ls { font-size: 14.5px; color: #6e7781; text-align: center; margin-top: 2px; }
+  .step { margin-top: 8px; background: #f7f2fa; border-radius: 12px; padding: 8px 12px; font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+  .step b { color: #6b3c8f; display: block; font-size: 16.5px; }
+  .arrow { text-align: center; color: #9156b8; font-size: 15px; line-height: 1; margin-top: 6px; }
+  .guards { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .guard { background: #1f2328; color: #fff; border-radius: 16px; padding: 16px; }
+  .guard .gt { font-size: 20px; font-weight: 800; }
+  .guard .gd { font-size: 15.5px; color: #c9d1d9; margin-top: 6px; line-height: 1.45; }
+  .rules { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rule { font-size: 17.5px; font-weight: 700; background: #fff; border: 2px solid #d8d4c8; border-radius: 999px; padding: 8px 16px; text-align: center; }
+  .foot { position: absolute; left: 56px; right: 56px; bottom: 26px; font-size: 15px; color: #8b949e; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Two agents. One set of rules.</h1>
+  <div class="sub">Claude Code and Codex instructions in four layers, tended as you work.</div>
+  <div class="roles">
+    <div class="role human">
+      <div class="who">Person</div>
+      <div class="what">Decides the experience, approves</div>
+      <div class="d2">Says how it should feel and what they want.<br>Approves rule changes and releases.</div>
+    </div>
+    <div class="role ai">
+      <div class="who">Agents · read the same instructions</div>
+      <div class="what">Technical choices, building, verifying</div>
+      <div class="agents"><div class="agent">Claude Code</div><div class="agent">Codex</div></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stack">
+      <div class="layer l1"><div class="num">1</div>
+        <div class="t">Entries</div>
+        <div class="d">Loaded at start. Only what differs per tool; everything else points to the shared rules.</div>
+      </div>
+      <div class="layer l2"><div class="num">2</div>
+        <div class="t">Shared principles + work rules</div>
+        <div class="d">Roles, approval boundaries, communication: the short core that holds for any task.</div>
+        <div class="tags"><span class="tag">always read</span><span class="tag">read for the task</span></div>
+      </div>
+      <div class="layer l3"><div class="num">3</div>
+        <div class="t">Project cards</div>
+        <div class="d">Found by folder name. A short core, plus one file per kind of task.</div>
+        <div class="tags"><span class="tag">core</span><span class="tag">design</span><span class="tag">device</span><span class="tag">release</span></div>
+      </div>
+      <div class="layer l4"><div class="num">4</div>
+        <div class="t">Memos</div>
+        <div class="d">The person's corrections, in their own words. One memo shared by both agents.</div>
+      </div>
+    </div>
+    <div class="loop">
+      <div class="lt">Promotion</div>
+      <div class="ls">memo → rule</div>
+      <div class="step"><b>Trigger</b>The same correction twice, or "from now on"</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>Mechanism first</b>Could a check or a hook enforce it instead?</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>Show and ask</b>File, kind, current text, new text</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>Person approves</b>Edit in place. Never append.</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>Record</b>Dates and reasons go only to the changelog</div>
+    </div>
+  </div>
+  <div class="guards">
+    <div class="guard"><div class="gt">No silent rewrites</div><div class="gd">Rule files are read-only to agents.<br>Changes need the person's approval.</div></div>
+    <div class="guard"><div class="gt">Monthly self-check</div><div class="gd">Runs when an agent starts. Finds bloat, stale memos, missed promotions.</div></div>
+    <div class="guard"><div class="gt">One shared work log</div><div class="gd">Every agent writes the same daily file, signed with its name.</div></div>
+  </div>
+  <div class="rules">
+    <span class="rule">Requests apply to this task first</span>
+    <span class="rule">No dates or names in rule text</span>
+    <span class="rule">Unsure? Ask before guessing</span>
+    <span class="rule">"Through merge" means don't stop</span>
+  </div>
+</div>
+<div class="foot"><span>People own experience and approval. Agents own the technical work.</span><span>okite</span></div>
+</body>
+</html>
