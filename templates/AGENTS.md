@@ -119,4 +119,4 @@ Instructions have four layers: (1) entries (each tool's entry file), (2) this fi
 - Manage instructions and memos alongside the real work. Do not ask the person to do management work.
 - A check runs automatically once a month and every half year, writes its result to `{{INSTRUCTIONS_DIR}}/checks/` and sends a notification. When the person asks for the result, explain it and propose promotions or removals. The items checked and the mechanism are in `{{INSTRUCTIONS_DIR}}/checks/README.md`. Candidates that do not come up again for about 60 days are removed. Each tool tidies its own memory. Layers 1-3 never expire.
 
-<!-- okite: keep this line so `npx okite` knows this file already has okite's rules. -->
+<!-- okite: keep this line so `npx @yusukeit0/okite` knows this file already has okite's rules. -->

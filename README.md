@@ -89,9 +89,9 @@ Codex edits that one place, moves the date and your words to `CHANGELOG.md`, and
 
 Open Claude Code or Codex in the folder your agents usually start in, and say:
 
-> Set up okite for me. Run `npx okite setup-guide` and follow it.
+> Set up okite for me. Run `npx @yusukeit0/okite setup-guide` and follow it.
 
-The agent shows you the plan, installs okite after you agree, merges okite's rules into any `AGENTS.md` or `CLAUDE.md` you already have (keeping yours), checks the result with `npx okite status`, and tells you the one or two things only you can do. Later, ask it anything about okite: "show me the check result", "what's in the memo?", "is okite set up correctly?".
+The agent shows you the plan, installs okite after you agree, merges okite's rules into any `AGENTS.md` or `CLAUDE.md` you already have (keeping yours), checks the result with `npx @yusukeit0/okite status`, and tells you the one or two things only you can do. Later, ask it anything about okite: "show me the check result", "what's in the memo?", "is okite set up correctly?".
 
 ### Or do it yourself
 
@@ -99,7 +99,7 @@ The agent shows you the plan, installs okite after you agree, merges okite's rul
 
 ```sh
 cd ~/work
-npx okite
+npx @yusukeit0/okite
 ```
 
 It finds Claude Code and Codex on your machine, shows every file it would create or change, and asks before doing anything. It never overwrites a file you already have, and it backs up the settings it changes.
@@ -117,12 +117,12 @@ Correct your agents as you normally would. They record the correction, propose a
 ### More commands
 
 ```sh
-npx okite guard ~/work/my-public-repo   # block agent files from being pushed to a public repository
-npx okite update                        # refresh okite's scripts after a new version
-npx okite check                         # run this month's check now
-npx okite uninstall                     # remove okite's hooks and scripts; your rules, memo and log stay
-npx okite status                        # is it set up correctly, and what is left to do
-npx okite --help
+npx @yusukeit0/okite guard ~/work/my-public-repo   # block agent files from being pushed to a public repository
+npx @yusukeit0/okite update                        # refresh okite's scripts after a new version
+npx @yusukeit0/okite check                         # run this month's check now
+npx @yusukeit0/okite uninstall                     # remove okite's hooks and scripts; your rules, memo and log stay
+npx @yusukeit0/okite status                        # is it set up correctly, and what is left to do
+npx @yusukeit0/okite --help
 ```
 
 ## Development
