@@ -9,12 +9,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  test:
+  unit:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.9", "3.13"]
+    name: unit (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -24,3 +25,12 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install, time-shifted checks, reminders, guards and the privacy scan
         run: python -m unittest discover -s tests -v
+  # The one check that branch protection requires, so the matrix can change freely.
+  test:
+    needs: unit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every unit job passed
+        run: test "${{ needs.unit.result }}" = "success"
