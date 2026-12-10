@@ -20,18 +20,22 @@ It shows the plan and asks before changing anything. It sets up the tools it fin
 
 The installer adds to `~/.claude/settings.json`:
 
-- `SessionStart`: the monthly check (in the background) and the promotion reminder.
+- `SessionStart`: the monthly check (started with `--detach`, so the session does not wait) and the promotion reminder.
 - `PostToolUse` on `Edit|Write`: the promotion reminder, so a candidate that reaches two is proposed right away.
 - `PreToolUse` on `Bash`: a guard that blocks shell writes to rule files.
 - `permissions.ask`: an approval prompt for edits to layer 1-3 files.
 
 ## Codex
 
-The installer writes `~/.codex/AGENTS.md`, adds the promotion reminder to `~/.codex/hooks.json`, and adds a sandbox profile named `okite` to `~/.codex/config.toml`: the memo and the work log are writable, and the rule files are read-only. The sandbox decides this, not the approval reviewer, so recording never stops for approval and the rules cannot be rewritten by mistake (see [lessons](lessons.md)).
+The installer writes `~/.codex/AGENTS.md`, adds the monthly check and the promotion reminder to `~/.codex/hooks.json` (the same check as Claude Code's; a lock file makes sure only one of them runs it each month), and adds a sandbox profile named `okite` to `~/.codex/config.toml`: the memo and the work log are writable, and the rule files are read-only. The sandbox decides this, not the approval reviewer, so recording never stops for approval and the rules cannot be rewritten by mistake (see [lessons](lessons.md)).
 
 If your `config.toml` already chooses a sandbox (`default_permissions` or `sandbox_mode`), okite leaves it alone and prints the lines to add to your profile.
 
 One step is left to you: start Codex and approve the new hook with `/hooks`. Codex does not run a new hook until you trust it.
+
+## Updating
+
+`npx @yusukeit0/okite update` refreshes okite's scripts and brings the hooks of every tool okite was installed for up to date: missing hooks are added and older forms of okite's hooks are replaced, without touching anyone else's hooks. Your rules, memo and log are not changed. When Codex's hooks change, trust them again with `/hooks`. `npx @yusukeit0/okite status` reports missing or outdated hooks for each tool.
 
 ## Public repositories
 

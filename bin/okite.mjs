@@ -6,7 +6,7 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { planInit, planGuard, planRuntime, planUninstall, Plan, VERSION } from "../lib/install.mjs";
+import { planInit, planGuard, planUninstall, planUpdate, VERSION } from "../lib/install.mjs";
 import { status, format } from "../lib/status.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -88,17 +88,8 @@ async function init(args) {
 
 async function update(args) {
   const workspace = path.resolve(args.workspace || process.cwd());
-  const bin = path.join(workspace, ".agent-instructions", "bin");
-  if (!fs.existsSync(bin)) throw new Error(`okite is not installed in ${workspace} (no .agent-instructions/bin).`);
-  const plan = new Plan(workspace);
-  planRuntime(plan, bin);
-  const configFile = path.join(workspace, ".agent-instructions", "okite.json");
-  if (fs.existsSync(configFile)) {
-    const cfg = JSON.parse(fs.readFileSync(configFile, "utf8"));
-    plan.write(configFile, JSON.stringify({ ...cfg, okite_version: VERSION }, null, 2) + "\n", { overwrite: true, note: `version ${VERSION}` });
-  }
-  console.log(`okite ${VERSION} will refresh its scripts in ${bin}:\n`);
-  await confirmAndApply(plan, args);
+  console.log(`okite ${VERSION} will update ${workspace} (scripts and hooks; your rules stay as they are):\n`);
+  await confirmAndApply(planUpdate(workspace), args);
 }
 
 function check(args) {

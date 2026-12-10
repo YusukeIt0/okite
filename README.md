@@ -19,7 +19,7 @@
 - **Four layers.** Each tool's entry file only says what differs for that tool and points to one shared `AGENTS.md`. Rules for one project live in a short project card. Corrections wait in a shared memo until they prove they are worth a rule.
 - **Promotion, not accumulation.** A correction is recorded in the person's own words. The second time it comes up, from either agent, the agent proposes a rule: first a mechanism if one can enforce it, otherwise a written rule, shown as file, section, current text and new text. With approval it rewrites that place; dates and reasons go to a changelog.
 - **Guards.** Agents cannot rewrite the rules on their own: Claude Code asks first and a hook blocks shell writes; Codex's sandbox makes rule files read-only. A push guard keeps agent files out of public repositories.
-- **Checks.** Every month, at agent start, a script looks for bloat, duplicates, stale memos, missed promotions and repositories without a card, and sends a notification. Every six months it asks for a review of every rule.
+- **Checks.** Every month, when Claude Code or Codex starts (whichever comes first; the other skips it), a script looks for bloat, duplicates, stale memos, missed promotions and repositories without a card, and sends a notification. Every six months it asks for a review of every rule.
 - **One work log.** Every agent writes the same daily file, signed with its name, so the next one can pick up where the last one stopped.
 
 More in [Concepts](docs/concepts.md).
@@ -118,7 +118,7 @@ Correct your agents as you normally would. They record the correction, propose a
 
 ```sh
 npx @yusukeit0/okite guard ~/work/my-public-repo   # block agent files from being pushed to a public repository
-npx @yusukeit0/okite update                        # refresh okite's scripts after a new version
+npx @yusukeit0/okite update                        # bring okite's scripts and hooks up to date
 npx @yusukeit0/okite check                         # run this month's check now
 npx @yusukeit0/okite uninstall                     # remove okite's hooks and scripts; your rules, memo and log stay
 npx @yusukeit0/okite status                        # is it set up correctly, and what is left to do
