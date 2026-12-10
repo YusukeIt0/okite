@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -102,7 +102,6 @@ describe("install", () => {
     const commands = settings.hooks.SessionStart.flatMap((g) => g.hooks.map((h) => h.command));
     assert.equal(commands.length, new Set(commands).size);
     assert.ok(commands.some((c) => c.includes("check.mjs")));
-    assert.ok(fs.readdirSync(path.join(e.home, ".claude")).some((n) => n.startsWith("settings.json.okite-backup-")));
     const toml = fs.readFileSync(path.join(e.home, ".codex", "config.toml"), "utf8");
     assert.equal(toml.match(/\[permissions\.okite\]/g).length, 1);
   });
@@ -114,6 +113,7 @@ describe("install", () => {
     const settings = JSON.parse(fs.readFileSync(path.join(e.home, ".claude", "settings.json"), "utf8"));
     assert.equal(settings.model, "x");
     assert.ok(settings.hooks.Stop);
+    assert.ok(fs.readdirSync(path.join(e.home, ".claude")).some((n) => n.startsWith("settings.json.okite-backup-")));
     assert.ok(settings.permissions.ask.includes(`Edit(/${path.join(e.ws, "AGENTS.md")})`));
   });
 
@@ -217,6 +217,86 @@ describe("status and agent guidance", () => {
     const r = e.cli("setup-guide");
     assert.match(r.stdout, /instructions for the agent/);
     assert.match(e.cli("--help").stdout, /setup-guide/);
+  });
+});
+
+describe("Claude Code and Codex share one monthly check", () => {
+  const commandsOf = (file) => Object.values(JSON.parse(fs.readFileSync(file, "utf8")).hooks).flat().flatMap((g) => g.hooks.map((h) => h.command));
+
+  test("both tools get the same check hook", () => {
+    e.install("--claude", "--codex");
+    const claude = commandsOf(path.join(e.home, ".claude", "settings.json")).filter((c) => c.includes("check.mjs"));
+    const codex = commandsOf(path.join(e.home, ".codex", "hooks.json")).filter((c) => c.includes("check.mjs"));
+    assert.equal(claude.length, 1);
+    assert.deepEqual(codex, claude);
+    assert.match(claude[0], /--detach$/);
+  });
+
+  test("starting both at once gives one result and one notification", async () => {
+    e.install();
+    const env = { ...e.env(), OKITE_TODAY: "2027-02-01", OKITE_RESULTS: e.results };
+    const runOne = () => new Promise((resolve) => {
+      const child = spawn(process.execPath, [path.join(e.ins, "bin", "check.mjs")], { env });
+      let out = "";
+      child.stdout.on("data", (d) => (out += d));
+      child.on("close", () => resolve(out));
+    });
+    const outputs = await Promise.all([runOne(), runOne(), runOne()]);
+    assert.equal(outputs.filter((o) => o.includes("[notification]")).length, 1);
+    assert.deepEqual(fs.readdirSync(e.results).sort(), ["2027-02.md"]);
+  });
+
+  test("a claim left by a run that died is taken over", () => {
+    e.install();
+    fs.mkdirSync(e.results, { recursive: true });
+    const lock = path.join(e.results, "2027-02.md.lock");
+    fs.writeFileSync(lock, "12345\n");
+    const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    fs.utimesSync(lock, old, old);
+    e.check("2027-02-01");
+    assert.ok(fs.existsSync(path.join(e.results, "2027-02.md")));
+    assert.equal(fs.existsSync(lock), false);
+  });
+
+  test("--detach returns at once and the check still runs", () => {
+    e.install();
+    const r = e.run([path.join(e.ins, "bin", "check.mjs"), "--detach"], { env: { OKITE_TODAY: "2027-02-01", OKITE_RESULTS: e.results } });
+    assert.equal(r.status, 0);
+    const file = path.join(e.results, "2027-02.md");
+    const until = Date.now() + 10000;
+    while (!fs.existsSync(file) && Date.now() < until) spawnSync("sleep", ["0.2"]);
+    assert.ok(fs.existsSync(file));
+  });
+
+  test("update fixes an older install: adds the Codex check, replaces the old Claude hook, no duplicates", () => {
+    e.install("--claude", "--codex");
+    const bin = path.join(e.ins, "bin");
+    const claudeFile = path.join(e.home, ".claude", "settings.json");
+    const codexFile = path.join(e.home, ".codex", "hooks.json");
+    // What okite 0.1.0 installed: a shell-backgrounded check for Claude Code only.
+    const settings = JSON.parse(fs.readFileSync(claudeFile, "utf8"));
+    for (const g of settings.hooks.SessionStart) for (const h of g.hooks) if (h.command.includes("check.mjs")) h.command = `(node '${bin}/check.mjs' >/dev/null 2>&1 &) ; exit 0`;
+    fs.writeFileSync(claudeFile, JSON.stringify(settings));
+    fs.writeFileSync(codexFile, JSON.stringify({ hooks: { SessionStart: [{ matcher: "startup", hooks: [{ type: "command", command: `node '${bin}/pending-promotions.mjs'` }] }], Stop: [{ hooks: [{ type: "command", command: "say done" }] }] } }));
+
+    const before = e.cli("status", "--workspace", e.ws).stdout;
+    assert.match(before, /Codex hooks are missing or outdated: monthly check/);
+    assert.match(before, /Claude Code hooks are missing or outdated: monthly check/);
+
+    const r = e.cli("update", "--workspace", e.ws, "--yes");
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /type \/hooks/);
+    const claude = commandsOf(claudeFile), codex = commandsOf(codexFile);
+    assert.equal(claude.filter((c) => c.includes("check.mjs")).length, 1);
+    assert.equal(codex.filter((c) => c.includes("check.mjs")).length, 1);
+    const perEvent = Object.entries(JSON.parse(fs.readFileSync(claudeFile, "utf8")).hooks).flatMap(([ev, gs]) => gs.flatMap((g) => g.hooks.map((h) => `${ev} ${h.command}`)));
+    assert.equal(perEvent.length, new Set(perEvent).size, "no hook twice in the same event");
+    assert.ok(codex.includes("say done"), "other hooks stay");
+    assert.doesNotMatch(e.cli("status", "--workspace", e.ws).stdout, /missing or outdated/);
+
+    const again = e.cli("update", "--workspace", e.ws, "--yes");
+    assert.match(again.stdout, /up to date/);
+    assert.doesNotMatch(again.stdout, /type \/hooks/);
   });
 });
 

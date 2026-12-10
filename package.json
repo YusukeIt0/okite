@@ -1,6 +1,6 @@
 {
   "name": "@yusukeit0/okite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "House rules for Claude Code and Codex: one shared, layered AGENTS.md that stays small and safe as your coding agents learn from your corrections.",
   "publishConfig": {
     "access": "public"

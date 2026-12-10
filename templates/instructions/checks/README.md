@@ -2,7 +2,7 @@
 
 The check scripts and where their results go. Read this when checking (the rules are in principle 12 of the shared `AGENTS.md`).
 
-The check does not rely on an agent remembering it. `bin/check.mjs` runs in the background every time an agent starts (a session-start hook). If this month's result (`checks/YYYY-MM.md`) does not exist yet, it checks, writes the result and sends a desktop notification; otherwise it does nothing. A month in which the machine was not used is checked at the next start. Failures are notified too. It only reads; it never edits rules or memos. When the person asks for the result, an agent explains it and proposes promotions or removals. The person is never asked to do the checking.
+The check does not rely on an agent remembering it. `bin/check.mjs` runs in the background every time Claude Code or Codex starts (a session-start hook in each). Whichever starts first claims the month with a lock file, so there is one result and one notification even when both start together. If this month's result (`checks/YYYY-MM.md`) does not exist yet, it checks, writes the result and sends a desktop notification; otherwise it does nothing. A month in which the machine was not used is checked at the next start. Failures are notified too. It only reads; it never edits rules or memos. When the person asks for the result, an agent explains it and proposes promotions or removals. The person is never asked to do the checking.
 
 To keep promotions from being forgotten, `bin/pending-promotions.mjs` tells the agent, at session start and right after it edits `candidates.md`, about candidates that came up twice or more and were not proposed yet.
 
