@@ -1,6 +1,6 @@
 # <img src="assets/icon.svg" alt="" width="44" align="top"> okite
 
-<p><a href="README.md">English</a> · 日本語</p>
+<p><a href="README.md">English</a> | Japanese</p>
 
 <p><strong>コーディングエージェントのための「掟（おきて）」。育っても小さく、共有されて、勝手に書き換わらない。</strong></p>
 <p>エージェントには毎日なにかしら注意をします。そのたびに <code>CLAUDE.md</code> や <code>AGENTS.md</code> に1行足したくなります。数週間もすると、ファイルは長くなり、同じルールがあちこちに重なって食い違い、Claude Code と Codex はそれぞれ別のルールで動くようになります。okite は、エージェントたちに4つの層からなる共通のルールを持たせ、注意したことは「ルールにする価値がある」と分かったときだけルールにし、エージェントが自分でルールを書き換えないようにし、毎月自分で点検します。</p>

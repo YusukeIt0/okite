@@ -1,5 +1,7 @@
 # <img src="assets/icon.svg" alt="" width="44" align="top"> okite
 
+<p>English | <a href="README.ja.md">Japanese</a></p>
+
 <p><strong>House rules for your coding agents that stay small, shared and safe as they grow.</strong></p>
 <p>You correct your agents every day, and every correction tempts you to add one more line to <code>CLAUDE.md</code> or <code>AGENTS.md</code>. A few weeks later the file is long, rules repeat and contradict each other, and Claude Code and Codex each follow their own version. okite gives your agents one shared set of rules in four layers, turns a correction into a rule only when it has earned it, keeps agents from rewriting the rules on their own, and checks itself every month.</p>
 <p><em>Okite</em> (掟) is Japanese for the rules a household or a village lives by.</p>
