@@ -347,6 +347,20 @@ describe("monthly and half-yearly check", () => {
     assert.match(e.result("2027-01"), /app \(no card/);
   });
 
+  test("reworded duplicates across layers are found; sibling cards and paths are not", () => {
+    fs.appendFileSync(path.join(e.ws, "AGENTS.md"), "\n- If the scope changes during the work, stop and confirm before going further with the change.\n");
+    e.write("projects/app.md", "# App\n\n- Location: `/x/app`\n- Status: active\n- How to develop: README\n- Specific rules: below\n\n## Rules\n\n" +
+      "- If the scope changes during verification, stop and confirm before going further with the change.\n" +
+      "- Release builds are signed with the team certificate and notarized before upload.\n");
+    e.write("projects/web.md", "# Web\n\n- Location: `/x/web`\n- Status: active\n- How to develop: README\n- Specific rules: below\n\n## Rules\n\n" +
+      "- Release builds are signed with the team certificate and notarized before upload.\n");
+    e.check("2027-01-04");
+    const text = e.result("2027-01");
+    const section = text.split("### Similar sentences")[1].split("###")[0];
+    assert.match(section, /workspace\/AGENTS\.md and projects\/app\.md/);
+    assert.doesNotMatch(section, /projects\/app\.md and projects\/web\.md/, "sibling cards may share wording");
+  });
+
   test("a failure is notified once a day", () => {
     const blocked = path.join(e.tmp, "not-a-folder");
     fs.writeFileSync(blocked, "");
