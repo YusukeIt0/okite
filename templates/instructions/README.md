@@ -19,7 +19,7 @@ This folder holds the shared rules for every coding agent in `{{WORKSPACE}}`, se
 
 | The person says | The agent does |
 |---|---|
-| "Show me the check result" | Read the latest `checks/YYYY-MM.md`, explain each item in plain words, and propose promotions or removals |
+| "Show me the check result" | Read the latest `checks/YYYY-MM.md`, explain each item in plain words, and propose promotions or removals. Also read the rule files for duplicates in meaning that the script cannot see (same rule, different words) and propose merging them |
 | "What's in the memo?" | Summarize `candidates.md`: what was recorded, how often, and what is due for a proposal |
 | "Do the half-yearly review" | Go through every rule in layers 1-3 asking "would the agents still get it right without this?" and propose removals with reasons |
 | "Add a card for <repository>" | Draft `projects/<folder>.md` (four first lines and rules), show it, and save after approval |
