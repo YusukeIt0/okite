@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1080px; height: 1350px; font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+         background: #f6f5f1; color: #1f2328; position: relative; overflow: hidden; }
+  .wrap { padding: 52px 56px 40px; }
+  h1 { font-size: 46px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.25; }
+  .sub { font-size: 23px; color: #57606a; margin-top: 12px; font-weight: 500; }
+  .roles { display: flex; gap: 18px; margin-top: 30px; align-items: stretch; }
+  .role { flex: 1; border-radius: 18px; padding: 16px 20px; background: #fff; border: 2px solid #e3e1da; }
+  .role .who { font-size: 15px; font-weight: 700; color: #6e7781; letter-spacing: 0.08em; }
+  .role .what { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .role .d2 { font-size: 17px; color: #57606a; margin-top: 10px; line-height: 1.45; }
+  .role.human { border-color: #f0b35a; }
+  .role.ai { border-color: #7aa7f0; flex: 1.35; }
+  .agents { display: flex; gap: 10px; margin-top: 10px; }
+  .agent { flex: 1; text-align: center; font-size: 19px; font-weight: 700; padding: 6px 0; border-radius: 10px; background: #eaf1fd; color: #1d4fa1; }
+  .main { display: flex; gap: 22px; margin-top: 28px; }
+  .stack { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .stack .layer { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .layer { border-radius: 18px; padding: 16px 20px 16px 84px; position: relative; }
+  .layer .num { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%;
+                display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #fff; }
+  .layer .t { font-size: 25px; font-weight: 800; }
+  .layer .d { font-size: 17.5px; color: #3a424b; margin-top: 4px; line-height: 1.45; }
+  .l1 { background: #e7eefb; } .l1 .num { background: #4b7bd6; }
+  .l2 { background: #e6f4ea; } .l2 .num { background: #2f9a57; }
+  .l3 { background: #fdf1e2; } .l3 .num { background: #d9832b; }
+  .l4 { background: #f3e9f8; } .l4 .num { background: #9156b8; }
+  .tags { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .tag { font-size: 15px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff; border: 1.5px solid currentColor; }
+  .l3 .tag { color: #b5671d; } .l2 .tag { color: #237a44; }
+  .loop { width: 262px; border-radius: 18px; background: #fff; border: 2px dashed #9156b8; padding: 18px 16px; display: flex; flex-direction: column; }
+  .loop .lt { font-size: 23px; font-weight: 800; color: #6b3c8f; text-align: center; }
+  .loop .ls { font-size: 14.5px; color: #6e7781; text-align: center; margin-top: 2px; }
+  .step { margin-top: 8px; background: #f7f2fa; border-radius: 12px; padding: 8px 12px; font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+  .step b { color: #6b3c8f; display: block; font-size: 16.5px; }
+  .arrow { text-align: center; color: #9156b8; font-size: 15px; line-height: 1; margin-top: 6px; }
+  .guards { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .guard { background: #1f2328; color: #fff; border-radius: 16px; padding: 16px; }
+  .guard .gt { font-size: 20px; font-weight: 800; }
+  .guard .gd { font-size: 15.5px; color: #c9d1d9; margin-top: 6px; line-height: 1.45; }
+  .rules { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rule { font-size: 17.5px; font-weight: 700; background: #fff; border: 2px solid #d8d4c8; border-radius: 999px; padding: 8px 16px; text-align: center; }
+  .foot { position: absolute; left: 56px; right: 56px; bottom: 26px; font-size: 15px; color: #8b949e; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2つのAIが、同じルールで動く。</h1>
+  <div class="sub">Claude Code と Codex の指示を「4つの層」と「ついでの管理」で回すしくみ</div>
+  <div class="roles">
+    <div class="role human">
+      <div class="who">人</div>
+      <div class="what">体験を決めて、承認する</div>
+      <div class="d2">使い心地や「こうしたい」を伝え、<br>ルールの変更や公開にOKを出す</div>
+    </div>
+    <div class="role ai">
+      <div class="who">AI（2つで同じ指示を読む）</div>
+      <div class="what">技術の判断・実装・検証</div>
+      <div class="agents"><div class="agent">Claude Code</div><div class="agent">Codex</div></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stack">
+      <div class="layer l1"><div class="num">1</div>
+        <div class="t">入口</div>
+        <div class="d">起動すると自動で読まれる。道具ごとの違いだけを書き、あとは案内する</div>
+      </div>
+      <div class="layer l2"><div class="num">2</div>
+        <div class="t">共通の考え方 ＋ 作業ルール</div>
+        <div class="d">役割分担・承認の境界・伝え方など、どの作業でも変わらない核を短く</div>
+        <div class="tags"><span class="tag">毎回読む</span><span class="tag">作業のときに読む</span></div>
+      </div>
+      <div class="layer l3"><div class="num">3</div>
+        <div class="t">プロジェクトのカード</div>
+        <div class="d">フォルダ名で自動で見つかる。短い「核」＋作業ごとの別ファイル</div>
+        <div class="tags"><span class="tag">核</span><span class="tag">設計</span><span class="tag">実機確認</span><span class="tag">リリース</span></div>
+      </div>
+      <div class="layer l4"><div class="num">4</div>
+        <div class="t">メモ</div>
+        <div class="d">人の訂正や好みを、言葉そのままで記録。2つのAIで共有する候補メモ</div>
+      </div>
+    </div>
+    <div class="loop">
+      <div class="lt">昇格</div>
+      <div class="ls">メモ → ルールへ</div>
+      <div class="step"><b>きっかけ</b>同じ訂正が2回目<br>または「今後も」</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>まず仕組みで</b>チェックやフックで<br>守れないかを考える</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>見せて聞く</b>場所・種類・<br>変更前・変更後</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>人がOK</b>足さずに、<br>その箇所を書き換える</div>
+      <div class="arrow">▼</div>
+      <div class="step"><b>記録</b>日付と理由は<br>変更履歴にだけ残す</div>
+    </div>
+  </div>
+  <div class="guards">
+    <div class="guard"><div class="gt">勝手に書き換えない</div><div class="gd">ルールはAIから読み取り専用。<br>変更は人の承認つき</div></div>
+    <div class="guard"><div class="gt">月1回の自動点検</div><div class="gd">重複・長さ・期限切れのメモを<br>見つけて、整理を提案する</div></div>
+    <div class="guard"><div class="gt">同じ日報に書く</div><div class="gd">2つのAIが1日1ファイルに、<br>AIの名前つきで記録する</div></div>
+  </div>
+  <div class="rules">
+    <span class="rule">要望はまず「今回だけ」</span>
+    <span class="rule">本文に日付や指示者を書かない</span>
+    <span class="rule">分からなければ聞いて擦り合わせる</span>
+    <span class="rule">「マージまで」と任されたら止まらない</span>
+  </div>
+</div>
+<div class="foot"><span>人は体験と承認、AIは技術。管理は作業の「ついで」に。</span><span>okite</span></div>
+</body>
+</html>
